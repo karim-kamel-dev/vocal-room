@@ -1,0 +1,6 @@
+node_modules/
+build/
+*.apk
+*.idsig
+*.p12
+*.keystore

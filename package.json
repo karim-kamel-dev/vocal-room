@@ -1,0 +1,19 @@
+{
+  "name": "vocal-room-trial",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@audio/dynamics-limiter": "0.3.1",
+    "@audio/loudness-lufs": "1.2.0",
+    "@audio/loudness-truepeak": "1.1.7",
+    "esbuild": "0.28.2"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  },
+  "private": true
+}

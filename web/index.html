@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; worker-src blob:; base-uri 'none'; form-action 'none';">
+<title>Vocal Room</title>
+<style>/*FONTS*/
+/*STYLE*/</style>
+</head>
+<body>
+<main class="shell">
+  <header class="head">
+    <div class="identity"><div class="mark" id="logo"></div><div><h1 data-t="name"></h1><div class="live"><i class="dot"></i><span data-t="offline"></span></div></div></div>
+    <div class="head-actions"><button id="language" class="lang" type="button"></button><button id="guide" class="icon-button" type="button"></button></div>
+  </header>
+  <section class="take" aria-labelledby="take-title">
+    <div class="take-head"><div><div class="micro" data-t="track"></div><h2 id="take-title" data-t="take"></h2></div><div id="duration" class="time" dir="ltr">00:00.0</div></div>
+    <div class="scope"><canvas id="wave" aria-hidden="true"></canvas><span id="wave-hint" data-t="empty"></span><input id="seek" type="range" min="0" max="1000" value="0" disabled></div>
+    <div class="take-foot"><div class="meter" id="meter" aria-hidden="true"><span>−60</span><span>−30</span><span>−12</span><span>0 dB</span><i></i></div><span id="micflag" class="flag"><b></b><span data-t="mic"></span></span></div>
+  </section>
+  <div class="transport">
+    <button type="button" id="record" class="record"><i></i><span data-t="record"></span></button>
+    <button type="button" id="play" class="icon-button big" disabled></button>
+    <button type="button" id="choose" class="icon-button big"></button><input type="file" id="pick" accept="audio/*,.wav,.ogg,.opus,.m4a,.mp3,.webm" hidden>
+    <button type="button" id="export" class="export" disabled></button>
+  </div>
+  <div class="mode-row" role="group"><span class="micro" data-t="listen"></span><div id="modes" class="seg"><button type="button" data-mode="dry" data-t="dry"></button><button type="button" data-mode="fx" data-t="fx"></button><button type="button" data-mode="master" data-t="master"></button></div></div>
+  <section class="edit" aria-labelledby="edit-title">
+    <nav id="tabs" class="tabs" aria-label=""><button data-tab="eq"></button><button data-tab="comp"></button><button data-tab="space"></button><button data-tab="master"></button></nav>
+    <div class="panel">
+      <div class="panel-top"><div><div id="step" class="micro"></div><h2 id="edit-title"></h2></div><button type="button" id="reset" class="icon-button"></button></div>
+      <div id="controls"></div>
+      <p id="detail" class="detail"></p>
+      <div id="stats" class="stats" hidden></div>
+    </div>
+  </section>
+  <div class="foot" aria-live="polite" id="status"></div>
+</main>
+<dialog id="dialog"><div class="dialog-area"><h2 id="dialog-title"></h2><p id="dialog-text"></p><details id="credits"><summary data-t="notices"></summary><pre id="notices" dir="ltr"></pre></details><div class="dialog-actions"><button type="button" id="cancel" class="lang"></button><button type="button" id="confirm" class="export"></button></div></div></dialog>
+<script>/*APP*/</script>
+</body>
+</html>

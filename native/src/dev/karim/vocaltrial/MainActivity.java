@@ -35,12 +35,25 @@ public final class MainActivity extends Activity {
     private static final int MIC = 1001, PICK = 1002;
     private PermissionRequest pendingMic;
     private volatile String micCallback = "not-seen";
+    private String declaredPermissions = "unavailable";
     private ValueCallback<Uri[]> pendingPick;
     private WebView web;
     private final Saver saver = new Saver();
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        try {
+            String[] permissions = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            if (permissions != null && permissions.length > 0) {
+                String[] shortNames = permissions.clone();
+                for (int i = 0; i < shortNames.length; i++) {
+                    shortNames[i] = shortNames[i].replaceFirst("^android\\.permission\\.", "");
+                }
+                declaredPermissions = String.join(",", shortNames);
+            } else declaredPermissions = "none";
+        } catch (PackageManager.NameNotFoundException e) {
+            Log.w(TAG, "Could not read declared permissions", e);
+        }
         getWindow().setStatusBarColor(Color.rgb(17,15,20));
         getWindow().setNavigationBarColor(Color.rgb(17,15,20));
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
@@ -149,6 +162,7 @@ public final class MainActivity extends Activity {
     private final class Diagnostics {
         @JavascriptInterface public boolean osGranted() { return micGranted(); }
         @JavascriptInterface public String callback() { return micCallback; }
+        @JavascriptInterface public String declaredPermissions() { return declaredPermissions; }
     }
     private final class Saver {
         private OutputStream stream;

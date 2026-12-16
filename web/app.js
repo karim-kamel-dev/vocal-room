@@ -14,9 +14,9 @@ const MAX=180, N=300;
 let micStage='idle',micResult='idle';
 function micDiagnostic(){
   const native=globalThis.AndroidMic;
-  let os='browser',cb='browser';
-  if(native)try{os=native.osGranted()?'granted':'denied';cb=String(native.callback());}catch{os='unavailable';cb='unavailable';}
-  const line=`${location.origin} · secure:${window.isSecureContext===true} · Android:${os} · WebView:${cb} · getUserMedia:${micResult}${micStage!=='idle'&&micStage!=='getUserMedia'?` · step:${micStage}`:''}`;
+  let os='browser',cb='browser',declared='browser';
+  if(native)try{os=native.osGranted()?'granted':'denied';cb=String(native.callback());declared=String(native.declaredPermissions());}catch{declared='unavailable';}
+  const line=`${location.origin} · secure:${window.isSecureContext===true} · Android:${os} · WebView:${cb} · getUserMedia:${micResult}${micStage!=='idle'&&micStage!=='getUserMedia'?` · step:${micStage}`:''} · declared:${declared}`;
   const dest=$('mic-diagnostic');if(dest.textContent!==line)dest.textContent=line;
 }
 setInterval(micDiagnostic,450);

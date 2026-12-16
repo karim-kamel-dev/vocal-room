@@ -11,6 +11,15 @@ let p={...defaults}, tab='eq', mode='fx', take=null, bins=null, context=null, pl
 let state='idle', mic=null, micNode=null, micAnalyser=null,micMute=null, micSource=null,micStarted=0,micCount=0,micBlocks=[],micFlush=null, captureLoaded=false,AutoStop=0;
 let rendered=null, revision=0, job=null, scheduled=0, worker=null, statusKey='',statusError=false, pendingDialog=null;
 const MAX=180, N=300;
+let micStage='idle',micResult='idle';
+function micDiagnostic(){
+  const native=globalThis.AndroidMic;
+  let os='browser',cb='browser';
+  if(native)try{os=native.osGranted()?'granted':'denied';cb=String(native.callback());}catch{os='unavailable';cb='unavailable';}
+  const line=`${location.origin} · secure:${window.isSecureContext===true} · Android:${os} · WebView:${cb} · getUserMedia:${micResult}${micStage!=='idle'&&micStage!=='getUserMedia'?` · step:${micStage}`:''}`;
+  const dest=$('mic-diagnostic');if(dest.textContent!==line)dest.textContent=line;
+}
+setInterval(micDiagnostic,450);
 const tr=key=>text[language][key]??key;
 const nice=n=>Number(n).toLocaleString('en',{maximumFractionDigits:1,useGrouping:false});
 const clock=s=>{const ts=Math.round(s*10);return `${String(Math.floor(ts/600)).padStart(2,'0')}:${((ts%600)/10).toFixed(1).padStart(4,'0')}`;};
@@ -71,14 +80,16 @@ $('dialog').addEventListener('close',()=>{const f=pendingDialog;pendingDialog=nu
 $('cancel').onclick=()=>$('dialog').close('no');$('confirm').onclick=()=>$('dialog').close('yes');$('guide').onclick=()=>dialog('guide');
 async function startRecord(){
   if(state!=='idle')return;
-  if(!navigator.mediaDevices?.getUserMedia){status('notSecure',true);return;}
+  if(!navigator.mediaDevices?.getUserMedia){micResult='unavailable';micStage='getUserMedia';micDiagnostic();status('notSecure',true);return;}
   if(take&&!await dialog('replace'))return;
-  stop();state='starting';buttons();status('starting');
+  stop();state='starting';buttons();status('starting');micStage='AudioContext';micResult='idle';micDiagnostic();
   try {
-    const c=await audio();
+    const c=await audio();micStage='AudioWorklet';micDiagnostic();
     if(!c.audioWorklet||!window.AudioWorkletNode)throw new Error('worklet');
     if(!captureLoaded){const u=URL.createObjectURL(new Blob([CAPTURE_WORKLET],{type:'text/javascript'}));try{await c.audioWorklet.addModule(u);captureLoaded=true;}catch{throw new Error('worklet');}finally{URL.revokeObjectURL(u);}}
+    micStage='getUserMedia';micResult='requesting';micDiagnostic();
     mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,autoGainControl:false,echoCancellation:false,noiseSuppression:false},video:false});
+    micResult='ok';micStage='AudioWorkletNode';micDiagnostic();
     micNode=new AudioWorkletNode(c,'dry-capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
     micAnalyser=c.createAnalyser();micAnalyser.fftSize=512;micSource=c.createMediaStreamSource(mic);micMute=c.createGain();micMute.gain.value=0;
     micBlocks=[];micCount=0;micStarted=c.currentTime;micNode.port.onmessage=({data})=>{
@@ -89,8 +100,12 @@ async function startRecord(){
     };
     micSource.connect(micAnalyser).connect(micNode).connect(micMute).connect(c.destination);
     mic.getAudioTracks()[0]?.addEventListener('ended',()=>{if(state==='recording') stopRecord('inputStopped');});
-    state='recording';buttons();status('recording');AutoStop=setTimeout(()=>stopRecord(),(MAX+1)*1000);
-  }catch(e){cleanupMic();state='idle';buttons();status(e.message==='worklet'?'unsupported':'permission',true);console.warn('capture',e.name,e.message);}
+    state='recording';micStage='idle';micDiagnostic();buttons();status('recording');AutoStop=setTimeout(()=>stopRecord(),(MAX+1)*1000);
+  }catch(e){
+    const error=/^[A-Za-z][A-Za-z0-9]*Error$/.test(e?.name)?e.name:'Error';
+    if(micStage==='getUserMedia')micResult=error;else micStage+=`:${error}`;
+    micDiagnostic();cleanupMic();state='idle';buttons();status(e.message==='worklet'?'unsupported':'permission',true);console.warn('capture',e.name,e.message);
+  }
 }
 let micNotice='';
 function stopRecord(notice=''){if(state!=='recording')return;state='stopping';micNotice=notice;buttons();status('stopping');micNode.port.postMessage('stop');micFlush=setTimeout(finishRecord,550);}
@@ -217,4 +232,4 @@ function draw(now){
 window.addEventListener('pagehide',()=>{if(state==='recording')cleanupMic();});
 // Stop capture after switching apps. Keep what's already recorded when returning.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='recording')stopRecord();});
-refresh();requestAnimationFrame(draw);
+refresh();micDiagnostic();requestAnimationFrame(draw);

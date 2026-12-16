@@ -4,6 +4,7 @@ The following runtime dependencies are bundled into the offline page. The instal
 
 | Component | Purpose | License |
 |---|---|---|
+| [AndroidX WebKit and AndroidX Core](https://github.com/androidx/androidx) | Local HTTPS asset loader and its Pair helper | [Apache 2.0](native/AndroidX-LICENSE.txt) |
 | [IBM Plex Sans and Plex Sans Arabic](https://github.com/IBM/plex) | Local interface fonts | [SIL OFL 1.1](web/IBM-Plex-LICENSE.txt) |
 | [AudioJS Loudness](https://github.com/audiojs/loudness) | Integrated LUFS and true-peak measurement | [MIT](web/AudioJS-loudness-LICENSE.txt) |
 | [AudioJS Dynamics](https://github.com/audiojs/dynamics) | Lookahead true-peak limiting | [MIT](web/AudioJS-dynamics-LICENSE.txt) |

@@ -4,6 +4,7 @@ const read = path => readFile(path,'utf8');
 const worker=(await build({entryPoints:['web/master-worker.js'],bundle:true,minify:true,write:false,format:'iife'})).outputFiles[0].text;
 const capture=await read('web/capture.js');
 const notices=await Promise.all(['IBM-Plex','AudioJS-filter','AudioJS-dynamics','AudioJS-loudness','AudioJS-weighting'].map(x=>read(`web/${x}-LICENSE.txt`)));
+notices.push(await read('native/AndroidX-LICENSE.txt'));
 const app=(await build({entryPoints:['web/app.js'],bundle:true,minify:true,write:false,format:'iife',define:{MASTER_WORKER:JSON.stringify(worker),CAPTURE_WORKLET:JSON.stringify(capture),NOTICES:JSON.stringify(notices.join('\n\n'))}})).outputFiles[0].text;
 const [readFilePlain,stylePlain]=await Promise.all([read('web/fonts.css'),read('web/style.css')]);
 const html=(await read('web/index.html')).replace('/*FONTS*/',()=>readFilePlain).replace('/*STYLE*/',()=>stylePlain).replace('/*APP*/',()=>app.replace(/<\/script/gi,'<\\/script'));

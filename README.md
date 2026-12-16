@@ -1,4 +1,4 @@
-# Vocal Room, private trial 0.1.0
+# Vocal Room, Android trial 0.1.1
 
 A single offline vocal take (PCM mono mic or local audio import) with a live input peak meter and a seekable waveform. Record dry with the mic output muted. When listening to Effects, EQ, compression, room sound and filtered echo controls are applied to the playback graph as you move them. Master is a real rendered preview; its changes are debounced and it takes time to refresh. Dry / Effects / Master are separate listening modes. Save WAV exports the mastered stereo mix (48 kHz signed PCM16) to Android Downloads.
 
@@ -10,7 +10,7 @@ Arabic and English are bundled; the sample recording is not bundled. Each take i
 2. Open it from Downloads. If Android asks whether the browser or Files app can install from that source, allow it for this install only. Grant Vocal Room access to the microphone when you first tap Record.
 3. For your first test, turn on airplane mode, record 10 seconds, play it back, then save the WAV and open it from Downloads.
 
-This is an unfinished experimental build, not verified on a physical Android phone. It installs alongside skreen and does not replace it.
+This is an unfinished experimental build. Trial 1 did not open the microphone on the first phone tested. Trial 2 changes the Android WebView asset loader and microphone permission handling; recording on that phone still needs retesting. If Record fails, send a screenshot that includes the diagnostic line at the bottom. It installs alongside skreen and updates over the previous Vocal Room trial.
 
 ## Rebuild
 

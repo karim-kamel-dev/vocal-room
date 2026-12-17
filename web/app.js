@@ -1,11 +1,13 @@
 import {RATE,TAIL,defaults,db,makeGraph,offlineEQ,wavParts} from './dsp.js';
 import {removeFrames,joinFrames} from './take-edit.js';
+import {cleanName,cleanSnapshot,PRESET_LIMIT,readPresets,sameName,writePresets} from './presets.js';
 const $=id=>document.getElementById(id);
 const I={
  wave:'<path d="M3 12v1m4-4v7m5-12v16m5-12v8m4-5v2"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',play:'<path d="m8 5 12 7-12 7z" fill="currentColor"/>',pause:'<path d="M9 5v14m6-14v14" stroke-width="2.5"/>',open:'<path d="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l3-8h15l-3 8z"/>',save:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>',eq:'<path d="M3 18h18M3 15c5 0 5-8 9-8s5 4 9 1"/>',comp:'<path d="M4 4v16h16M6 17l7-8 6-3"/>',space:'<path d="M5 12h.01M9 8a6 6 0 0 1 0 8m4-12a11 11 0 0 1 0 16"/>',master:'<path d="M4 17h16M7 12h10M10 7h4M12 3v4"/>',reset:'<path d="M4 11a8 8 0 1 1 2.5 6M4 5v6h6"/>'
 };
 I.music='<path d="M9 17V5l11-2v12M9 17c0 1.4-1.4 2.5-3 2.5S3 18.4 3 17s1.4-2.5 3-2.5S9 15.6 9 17zm11-2c0 1.4-1.4 2.5-3 2.5s-3-1.1-3-2.5 1.4-2.5 3-2.5 3 1.1 3 2.5zM9 8l11-2"/>';
 I.append='<path d="M4 7h9v7H4zM18 9v8m-4-4h8"/>';I.trim='<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12m0-16L8 16"/>';I.trash='<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>';
+I.presets='<path d="M5 4h14v16l-7-4-7 4zM9 8h6m-6 3h6"/>';I.rename='<path d="m5 16-1 4 4-1L20 7l-3-3zm9-9 3 3"/>';
 I.remove='<path d="m6 6 12 12m0-12L6 18"/>';
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const text={en:{name:'Vocal Room',offline:'OFFLINE STUDIO',track:'TRACK 01',take:'Vocal take',empty:'Record a take or open an audio file',mic:'MIC INPUT',record:'Record',stop:'Stop',play:'Play',pause:'Pause',seek:'Playback position',open:'Open audio',save:'Save WAV',listen:'LISTEN',dry:'Dry',fx:'Effects',master:'Master',eq:'EQ',comp:'Comp',space:'Space',eqTitle:'Shape your voice',compTitle:'Smooth the dynamics',spaceTitle:'Add space',masterTitle:'Finish the take',eqInfo:'Low cut at 68 Hz. Shape the low end, body and air before compression.',compInfo:'Higher settings soften peaks and bring up quieter parts. Zero leaves the dynamics alone.',spaceInfo:'Short room reflections and a filtered echo. Changes are heard during Effects playback.',masterInfo:'Effects → tone → target loudness → true-peak limiter. Compare Effects and Master.',low:'Warmth',body:'Body',air:'Air',compAmount:'Compression',room:'Room reverb',delay:'Echo',time:'Echo time',tone:'Bright / dark',target:'Loudness target',ceiling:'Peak ceiling',reset:'Reset these controls',guide:'About this trial',about:'Record dry, then listen back with effects. You won’t hear yourself through the app while recording.\n\nOne take at a time, up to 3 minutes. Recordings stay in this screen until you export a WAV. Closing the app or replacing a take discards it.\n\nPitch correction and instruments are not in this trial.',notices:'Open-source notices',close:'Close',cancel:'Cancel',replace:'Replace this take?',replaceInfo:'This take and its tweaks will be removed from the session. Any WAV exports stay in Downloads.',replaceAction:'Replace take',startInfo:'Play the take to hear the controls.',starting:'Opening the microphone…',recording:'Recording dry. No mic monitoring.',stopping:'Finishing recording…',loading:'Opening audio…',loaded:'Take ready. Play to hear your effects.',permission:'Microphone couldn’t open. Check app permissions and the system microphone switch, then retry.',notSecure:'Recording needs the Android app or a secure browser page.',unsupported:'This WebView does not support the recording engine. Update Android System WebView and try again.',short:'No usable audio was captured. Try again.',tooLong:'Choose a file up to 3 minutes and 64 MB.',badFile:'Could not open this audio file. Try WAV, MP3 or M4A.',rendering:'Preparing the mastered preview…',renderError:'Mastering couldn’t finish. Try a shorter take or restart the app.',ready:'Master is ready. Switch Effects / Master to compare.',saving:'Saving WAV…',saved:'WAV saved in Downloads.',download:'WAV download started.',saveError:'WAV was not saved. Check space and try again.',audFX:'Effects selected for listening.',audDry:'Dry take selected for listening.',timeUnit:'ms',silent:'Too quiet to measure',meterHint:'peak',stage:'STAGE',inputStopped:'Mic disconnected. Kept the audio recorded so far.'},ar:{name:'غرفة الصوت',offline:'استوديو من غير نت',track:'المسار ٠١',take:'التسجيل',empty:'سجّل صوتك أو افتح ملف صوت',mic:'مستوى الميكروفون',record:'سجّل',stop:'وقّف',play:'شغّل',pause:'إيقاف مؤقت',seek:'مكان التشغيل',open:'افتح صوت',save:'احفظ WAV',listen:'اسمع',dry:'الأصلي',fx:'مؤثرات',master:'ماستر',eq:'إيكوالايزر',comp:'ضغط',space:'صدى',eqTitle:'ظبّط نبرة الصوت',compTitle:'ظبّط فرق العلو',spaceTitle:'ضيف مساحة للصوت',masterTitle:'اللمسة الأخيرة',eqInfo:'قصّ الترددات تحت ٦٨ هرتز. ظبّط وطيّ الصوت وجسمه وحدّته قبل الضغط.',compInfo:'كل ما تزوّد الضغط، الأجزاء العالية تهدى والواطية تبان أكتر. على الصفر مفيش ضغط.',spaceInfo:'ريفيرب غرفة قصيرة وإيكو خفيف. اسمع الفرق وانت مشغّل المؤثرات.',masterInfo:'المؤثرات ← النبرة ← العلو المطلوب ← ليميتر. قارن بين المؤثرات والماستر.',low:'دفا الصوت',body:'جسم الصوت',air:'اللمعة',compAmount:'الضغط',room:'ريفيرب الغرفة',delay:'الإيكو',time:'زمن الإيكو',tone:'حدة النبرة',target:'علو الصوت المطلوب',ceiling:'سقف الذروة',reset:'رجّع إعدادات التبويب',guide:'عن النسخة التجريبية',about:'سجّل صوتك صافي وبعدين اسمعه بالمؤثرات. وانت بتسجّل مش هتسمع صوت الميكروفون من البرنامج.\n\nتسجيل واحد لحد ٣ دقايق. التسجيل موجود في الشاشة دي لحد ما تحفظ ملف WAV. لو قفلت التطبيق أو استبدلت التسجيل، التسجيل الحالي هيروح.\n\nتصحيح الطبقة وآلات العزف مش موجودين في النسخة التجريبية دي.',notices:'تراخيص المكونات المفتوحة',close:'اقفل',cancel:'إلغاء',replace:'تستبدل التسجيل؟',replaceInfo:'التسجيل وإعداداته هيتشالوا من الجلسة. ملفات WAV اللي حفظتها هتفضل في التنزيلات.',replaceAction:'استبدل التسجيل',startInfo:'شغّل التسجيل عشان تسمع التغيير.',starting:'بفتح الميكروفون…',recording:'بسجّل صوتك صافي. الميكروفون مش بيتسمع من السماعة.',stopping:'بقفل التسجيل…',loading:'بفتح الملف…',loaded:'التسجيل جاهز. شغّله واسمع المؤثرات.',permission:'الميكروفون مفتحش. اتأكد من إذن الميكروفون للتطبيق ومن زر الميكروفون في إعدادات الموبايل وجرب تاني.',notSecure:'التسجيل محتاج تطبيق أندرويد أو صفحة آمنة.',unsupported:'عارض الويب مش بيدعم التسجيل. حدّث Android System WebView وجرب تاني.',short:'مفيش صوت كفاية اتسجّل. جرب تاني.',tooLong:'اختار ملف لحد ٣ دقايق وحجمه لحد ٦٤ ميجابايت.',badFile:'مقدرتش أفتح الملف ده. جرّب WAV أو MP3 أو M4A.',rendering:'بجهّز معاينة الماستر…',renderError:'الماستر مخلصش. جرب تسجيل أقصر أو افتح التطبيق تاني.',ready:'الماستر جاهز. بدّل بين مؤثرات وماستر واسمع الفرق.',saving:'بحفظ ملف WAV…',saved:'ملف WAV اتحفظ في التنزيلات.',download:'تنزيل WAV بدأ.',saveError:'ملف WAV متحفظش. اتأكد من المساحة وجرب تاني.',audFX:'هتسمع التسجيل بالمؤثرات.',audDry:'هتسمع التسجيل الأصلي.',timeUnit:'مللي ثانية',silent:'الصوت أوطى من القياس',meterHint:'الذروة',stage:'المرحلة',inputStopped:'الميكروفون اتفصل. احتفظت بالجزء اللي اتسجل.'}};
@@ -13,6 +15,8 @@ Object.assign(text.en,{backing:'Backing track',backingEmpty:'Load music to sing 
 Object.assign(text.ar,{backing:'ملف العزف',backingEmpty:'افتح موسيقى عشان تغنّي عليها',backingLoad:'اختار ملف العزف',backingChange:'غيّر ملف العزف',backingPlay:'شغّل العزف لوحده',backingPause:'وقّف معاينة العزف',backingRemove:'شيل ملف العزف',backingLevel:'علو العزف',vocalLoudness:'الصوت',mixLoudness:'الميكس',backingLoaded:'العزف جاهز. وصّل الهيدفون وبعدين دوس سجّل.',backingRemoved:'ملف العزف اتشال.',backingRecording:'العزف شغّال في الهيدفون. صوت الميكروفون بيتسجّل صافي ومش بيتسمع منها.',mixedReady:'التسجيل جاهز. شغّله أو احفظ صوتك والعزف مع بعض.',saveMix:'احفظ الميكس',masterMixInfo:'الماستر للصوت، وبعده الخلط مع العزف وتحديد أعلى ذروة. علو الماستر المطلوب يخص صوتك.',fileHelp:'مع العزف استخدم هيدفون. لو البلوتوث خلّى صوتك متأخر، جرّب هيدفون بسلك. الملف النهائي فيه جزء الموسيقى اللي سجّلت عليه.'});
 Object.assign(text.en,{append:'Continue',continuingTitle:'Continuing take',newTake:'New take',trim:'Cut a section',deleteTake:'Delete take',undo:'Undo cut',deleteTitle:'Delete the take?',deleteInfo:'This removes the recorded voice. Your backing track and any saved WAV files stay.',deleteAction:'Delete take',deleted:'Take deleted.',appendRecording:'Continuing your vocal take.',appendWithBacking:'Continuing your take and backing track from the end.',appendEnd:'The backing has ended. Continuing the vocal only.',appendDone:'Added the new recording to the end of your take.',takeLimit:'The take is already at the 3-minute limit.',trimTitle:'Cut a section',trimGuide:'Choose the start and end, then listen before deleting. The cut closes the gap.',trimGuideBacking:'This removes only the voice in the selected range. The backing and timing stay in place.',trimStart:'Start (s)',trimEnd:'End (s)',trimPreview:'Hear part',trimStop:'Stop',trimCut:'Delete part',trimErase:'Remove voice',trimmed:'Selected part removed.',undone:'Cut undone.',trimTooLarge:'To remove the whole take, use Delete take.',selection:'Selected'});
 Object.assign(text.ar,{append:'كمّل التسجيل',continuingTitle:'بكمّل التسجيل',newTake:'سجّل جديد',trim:'قص جزء',deleteTake:'امسح التسجيل',undo:'تراجع عن القص',deleteTitle:'تمسح التسجيل كله؟',deleteInfo:'صوتك المسجّل هيتمسح. ملف العزف وأي WAV اتحفظوا هيفضلوا زي ما هما.',deleteAction:'امسح التسجيل',deleted:'التسجيل اتمسح.',appendRecording:'بكمّل فوق التسجيل القديم من عند آخره.',appendWithBacking:'بكمّل من عند آخر التسجيل، والعزف مكمل من نفس المكان.',appendEnd:'العزف خلص. هنكمّل تسجيل الصوت لوحده.',appendDone:'التسجيل الجديد اتضاف لآخر التسجيل القديم.',takeLimit:'التسجيل وصل لحد ٣ دقايق.',trimTitle:'قص جزء من التسجيل',trimGuide:'حدّد البداية والنهاية واسمع الجزء. بعد حذفه، اللي قبله واللي بعده هيتوصلوا.',trimGuideBacking:'الجزء اللي اخترته هيتشال من صوتك بس. العزف هيفضل في مكانه عشان باقي التسجيل يفضل متزامن.',trimStart:'البداية (ث)',trimEnd:'النهاية (ث)',trimPreview:'اسمع الجزء',trimStop:'وقّف',trimCut:'احذف الجزء',trimErase:'امسح الصوت',trimmed:'الجزء اللي اخترته اتمسح.',undone:'رجّعت الجزء اللي اتقص.',trimTooLarge:'لو عايز تمسح التسجيل كله، دوس «امسح التسجيل».',selection:'مدة الجزء'});
+Object.assign(text.en,{presets:'Presets',presetSummary:'Save the effects, master and backing level. Presets stay on this device and don’t include audio.',presetEmpty:'No saved presets yet.',presetSaveCurrent:'Save current',presetName:'Preset name',presetSave:'Save',presetRename:'Rename preset',presetDelete:'Delete preset',presetLoad:'Load preset',presetBlank:'Enter a name.',presetDuplicate:'That preset name is already used.',presetFull:'60 presets saved. Delete one before adding another.',presetReadError:'Saved presets couldn’t be read on this device.',presetWriteError:'The change couldn’t be saved on this device.',presetSaved:'Preset saved on this device.',presetLoaded:'Preset loaded. Play to hear the settings.',presetRenamed:'Preset renamed.',presetDeleted:'Preset deleted. Current sound settings are unchanged.',presetDeleteGuide:'Deleting this preset won’t change the current sound or any recordings.'});
+Object.assign(text.ar,{presets:'البريستس',presetSummary:'احفظ المؤثرات والماستر وعلو العزف. البريستس بتتحفظ على الموبايل ده من غير ملفات الصوت.',presetEmpty:'مفيش بريستس محفوظة لسه.',presetSaveCurrent:'احفظ الإعدادات',presetName:'اسم البريست',presetSave:'احفظ',presetRename:'غيّر اسم البريست',presetDelete:'امسح البريست',presetLoad:'حمّل البريست',presetBlank:'اكتب اسم للبريست.',presetDuplicate:'الاسم ده مستخدم قبل كده.',presetFull:'عندك ٦٠ بريست محفوظ. امسح واحد قبل ما تضيف غيره.',presetReadError:'مقدرتش أفتح البريستس المحفوظة على الجهاز ده.',presetWriteError:'مقدرتش أحفظ التغيير على الجهاز ده.',presetSaved:'البريست اتحفظ على الموبايل.',presetLoaded:'البريست اتحمّل. شغّل التسجيل عشان تسمع الإعدادات.',presetRenamed:'اسم البريست اتغيّر.',presetDeleted:'البريست اتمسح. إعدادات الصوت الحالية زي ما هي.',presetDeleteGuide:'مسح البريست مش هيغيّر الصوت الحالي أو أي تسجيل.'});
 const schema={eq:[['low',-8,8,.5,'dB'],['body',-8,8,.5,'dB'],['air',-8,8,.5,'dB']],comp:[['comp',0,100,1,'%','compAmount']],space:[['room',0,75,1,'%'],['delay',0,75,1,'%'],['time',100,500,10,'ms']],master:[['tone',-5,5,.5,'dB'],['target',-23,-12,1,'LUFS'],['ceiling',-3,-1,.1,'dBTP']]};
 let language='ar';try{language=localStorage.getItem('vocal-language')==='en'?'en':'ar';}catch{}
 let p={...defaults}, tab='eq', mode='fx', take=null, bins=null, context=null, play=null, graph=null, position=0, playingAt=0;
@@ -91,6 +95,7 @@ function refresh(){
   document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=tr('name');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));
   $('backing-icon').innerHTML=icon('music');
+  $('presets-open').innerHTML=icon('presets')+`<span>${tr('presets')}</span>`;label('presets-open','presets');
   if($('trim-dialog').open)refreshTrim();
   $('logo').innerHTML=icon('wave'); $('language').textContent=language==='ar'?'EN':'العربية'; $('language').setAttribute('aria-label',language==='ar'?'English':'العربية');
   toolButton('guide','guide','help');toolButton('choose','open','open');toolButton('reset','reset','reset');label('seek','seek');
@@ -139,6 +144,7 @@ function buttons(){
     $(id).disabled=state!=='idle';$(id).innerHTML=icon(pic)+(id==='undo-trim'?'':`<span>${tr(key)}</span>`);label(id,key);
   }
   $('undo-trim').hidden=!trimUndo;
+  $('presets-open').disabled=state!=='idle';
 }
 async function audio(){ if(!context)context=new AudioContext({latencyHint:'interactive',sampleRate:RATE});if(context.state!=='running')await context.resume();return context; }
 function makePeaks(buffer){
@@ -331,6 +337,76 @@ $('modes').onclick=async e=>{
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;buildControls();buttons();}};
 $('reset').onclick=()=>{if(state==='exporting')return;for(const [k] of schema[tab])p[k]=defaults[k];buildControls();changed();};
 $('language').onclick=()=>{language=language==='ar'?'en':'ar';try{localStorage.setItem('vocal-language',language);}catch{}refresh();};
+let presets=[], presetFormMode='list', presetEditing=null, presetSelected=null, presetStorageError=false;
+function renderPresetList(){
+  presetFormMode='list';presetEditing=null;
+  $('preset-form').hidden=true;$('presets-list').hidden=false;$('presets-buttons').hidden=false;
+  $('presets-title').textContent=tr('presets');$('preset-summary').textContent=tr('presetSummary');
+  const list=$('presets-list');list.replaceChildren();list.setAttribute('aria-label',tr('presets'));
+  $('preset-new').disabled=presetStorageError;
+  if(presetStorageError||!presets.length){
+    const msg=document.createElement('p');msg.textContent=tr(presetStorageError?'presetReadError':'presetEmpty');list.append(msg);return;
+  }
+  for(const item of presets){
+    const row=document.createElement('div');row.className='preset-row';
+    const choose=document.createElement('button');choose.type='button';choose.className='preset-load';choose.dataset.active=String(presetSelected===item.id);
+    choose.setAttribute('aria-label',`${tr('presetLoad')}: ${item.name}`);choose.title=item.name;
+    const span=document.createElement('span');span.dir='auto';span.textContent=item.name;choose.append(span);choose.insertAdjacentHTML('beforeend',icon('play'));
+    choose.onclick=()=>loadPreset(item);
+    row.append(choose);
+    for(const [mode,key,pic] of [['rename','presetRename','rename'],['delete','presetDelete','trash']]){
+      const btn=document.createElement('button');btn.type='button';btn.className='icon-button';btn.title=tr(key);btn.setAttribute('aria-label',`${tr(key)}: ${item.name}`);btn.innerHTML=icon(pic);btn.onclick=()=>showPresetForm(mode,item);row.append(btn);
+    }
+    list.append(row);
+  }
+}
+function showPresetForm(mode,item=null){
+  presetFormMode=mode;presetEditing=item;
+  $('presets-list').hidden=true;$('presets-buttons').hidden=true;$('preset-form').hidden=false;$('preset-error').hidden=true;
+  const deleting=mode==='delete',field=$('preset-name'),btn=$('preset-save');
+  $('presets-title').textContent=tr(deleting?'presetDelete':mode==='rename'?'presetRename':'presetSaveCurrent');
+  $('preset-summary').textContent=deleting?`${item.name} · ${tr('presetDeleteGuide')}`:tr('presetSummary');
+  $('preset-name-label').hidden=deleting;field.hidden=deleting;field.value=mode==='rename'?item.name:'';
+  btn.textContent=tr(deleting?'presetDelete':'presetSave');btn.classList.toggle('preset-delete',deleting);
+  if(!deleting){field.focus();if(mode==='rename')field.select();}else $('preset-cancel').focus();
+}
+function presetIssue(key){const el=$('preset-error');el.textContent=tr(key);el.hidden=false;}
+function loadPreset(item){
+  const loaded=cleanSnapshot(item,schema,defaults);p=loaded.params;backingLevel=loaded.backingLevel;
+  $('backing-volume').value=Math.round(backingLevel*100);
+  if(backPlay)backPlay.fader.gain.setTargetAtTime(backingLevel,context.currentTime,.024);
+  presetSelected=item.id;$('presets-dialog').close();buildControls();buttons();changed();status('presetLoaded');
+}
+$('presets-open').onclick=()=>{
+  if(state!=='idle'||$('presets-dialog').open)return;
+  presetStorageError=false;
+  try{presets=readPresets(localStorage,schema,defaults);}catch{presetStorageError=true;presets=[];}
+  renderPresetList();$('presets-dialog').showModal();
+};
+$('preset-close').onclick=()=>$('presets-dialog').close();
+$('preset-new').onclick=()=>showPresetForm('new');
+$('preset-cancel').onclick=renderPresetList;
+$('preset-form').onsubmit=e=>{
+  e.preventDefault();
+  if(presetFormMode==='list'||presetStorageError||state==='exporting')return;
+  const mode=presetFormMode, item=presetEditing, name=cleanName($('preset-name').value);
+  if(mode!=='delete'){
+    if(!name){presetIssue('presetBlank');return;}
+    if(presets.some(other=>other.id!==item?.id&&sameName(other.name,name))){presetIssue('presetDuplicate');return;}
+  }
+  if(mode==='new'&&presets.length>=PRESET_LIMIT){presetIssue('presetFull');return;}
+  const snapshot=mode==='new'?{id:globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random()}`,name,...cleanSnapshot({params:p,backingLevel},schema,defaults)}:null;
+  let next;
+  if(mode==='new')next=[snapshot,...presets];
+  else if(mode==='rename')next=presets.map(other=>other.id===item.id?{...other,name}:other);
+  else next=presets.filter(other=>other.id!==item.id);
+  try{writePresets(localStorage,next);}catch{presetIssue('presetWriteError');return;}
+  presets=next;
+  if(snapshot)presetSelected=snapshot.id;
+  if(mode==='delete'&&presetSelected===item.id)presetSelected=null;
+  renderPresetList();status(mode==='new'?'presetSaved':mode==='rename'?'presetRenamed':'presetDeleted');
+  (mode==='delete'?$('preset-close'):$('preset-new')).focus();
+};
 function changed(){
   revision++;rendered=null;stats();if(graph){graph.set(p);}
   if(take&&mode==='master'){clearTimeout(scheduled);scheduled=setTimeout(async()=>{const had=!!play;const ready=await master();if(ready&&had&&play&&mode==='master')playAt(Math.min(current(),take.duration-.001)).catch(console.warn);},350);}
@@ -401,5 +477,5 @@ function draw(now){
 window.addEventListener('pagehide',()=>{if(state==='recording'||state==='stopping')cleanupMic();else stopBacking();});
 // Stop capture after switching apps. Keep what's already recorded when returning.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='recording')stopRecord();else if(backPlay?.kind==='solo')stopBacking();}});
-window.vocalRoomCloseDialog=()=>{if($('trim-dialog').open){stopTrimPreview();$('trim-dialog').close();return true;}if($('dialog').open){$('dialog').close('no');return true;}return false;};
+window.vocalRoomCloseDialog=()=>{if($('presets-dialog').open){if(presetFormMode!=='list')renderPresetList();else $('presets-dialog').close();return true;}if($('trim-dialog').open){stopTrimPreview();$('trim-dialog').close();return true;}if($('dialog').open){$('dialog').close('no');return true;}return false;};
 refresh();micDiagnostic();requestAnimationFrame(draw);

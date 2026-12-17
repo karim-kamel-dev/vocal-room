@@ -14,6 +14,10 @@ A single offline vocal take (PCM mono mic or local audio import) with a live inp
 - **Cut a section** previews the selected range before you remove it. If a backing track is loaded, the selected voice goes quiet but the backing and timing stay in place. Without a backing track, the cut closes the gap. **Undo cut** restores the last edit.
 - **Delete take** removes the current vocal only after confirmation. Loaded music and WAV files already saved to Downloads are not deleted.
 
+## Save your sound as a preset
+
+Open **Presets** to save the current vocal effects, master controls and backing level under a name. Tap a saved preset to load those settings, or use its rename and delete controls. Presets stay in this installation, separate from recordings and music files, and are cleared if you clear the app's storage or uninstall it.
+
 Arabic and English are bundled; the sample recording is not bundled. Each take is limited to three minutes; the app does not keep recordings across sessions. No instruments or pitch correction. Pitch tracking and static shifting worked in experiments, but the stock pitch-shifting wrapper did not follow the variable automation curve. Don't label it pitch correction until a curve-driven path is tested on vocals and on the phone.
 
 ## Install the Android trial

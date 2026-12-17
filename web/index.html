@@ -40,7 +40,7 @@
   <section class="edit" aria-labelledby="edit-title">
     <nav id="tabs" class="tabs" aria-label=""><button data-tab="eq"></button><button data-tab="comp"></button><button data-tab="space"></button><button data-tab="master"></button></nav>
     <div class="panel">
-      <div class="panel-top"><div><div id="step" class="micro"></div><h2 id="edit-title"></h2></div><button type="button" id="reset" class="icon-button"></button></div>
+      <div class="panel-top"><div><div id="step" class="micro"></div><h2 id="edit-title"></h2></div><div class="panel-actions"><button type="button" id="presets-open" class="icon-button preset-open"></button><button type="button" id="reset" class="icon-button"></button></div></div>
       <div id="controls"></div>
       <p id="detail" class="detail"></p>
       <div id="stats" class="stats" hidden></div>
@@ -57,6 +57,17 @@
     <label for="trim-end" data-t="trimEnd"></label><input id="trim-end" type="range" min="0" step="10"><input id="trim-end-value" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr">
   </div><p id="trim-span"></p>
   <div class="dialog-actions trim-buttons"><button type="button" id="trim-cancel" class="lang" data-t="cancel"></button><button type="button" id="trim-preview" class="lang"></button><button type="button" id="trim-commit" class="export"></button></div>
+</div></dialog>
+<dialog id="presets-dialog" aria-labelledby="presets-title"><div class="dialog-area presets-area">
+  <h2 id="presets-title" data-t="presets"></h2><p id="preset-summary" data-t="presetSummary"></p>
+  <div id="presets-list" class="presets-list" aria-label=""></div>
+  <div id="presets-buttons" class="dialog-actions"><button type="button" id="preset-close" class="lang" data-t="close"></button><button type="button" id="preset-new" class="export" data-t="presetSaveCurrent"></button></div>
+  <form id="preset-form" hidden>
+    <label for="preset-name" id="preset-name-label" data-t="presetName"></label>
+    <input type="text" id="preset-name" dir="auto" maxlength="40" spellcheck="false" autocomplete="off">
+    <p class="preset-issue" id="preset-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" id="preset-cancel" class="lang" data-t="cancel"></button><button type="submit" id="preset-save" class="export" data-t="presetSave"></button></div>
+  </form>
 </div></dialog>
 <script>/*APP*/</script>
 </body>

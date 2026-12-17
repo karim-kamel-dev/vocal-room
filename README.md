@@ -62,7 +62,7 @@ This is an unfinished experimental build. Trial 1 did not open the microphone on
 
 - Run `npm ci`, then `npm run build` to generate `build/index.html` (a self-contained page).
 - Point `ANDROID_BUILD_TOOLS` at Android SDK Build Tools 34 and `ANDROID_JAR` at an Android 34 `android.jar`. Use a JDK or set `ECJ_JAR` to a compatible Eclipse Compiler for Java JAR if only a JRE is installed.
-- Set `KEYSTORE_PATH`, `KEY_ALIAS`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD` from locally held signing credentials. Do not commit or include them in archives. Run `native/build.sh`. Use the same signer and package for trial updates. The release workflow requires an explicitly configured signer and matching public certificate fingerprint. It will not fall back to a debug key. The package ID `dev.karim.vocaltrial` is distinct, Android API 29+.
+- Set `KEYSTORE_PATH`, `KEY_ALIAS`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD` from locally held signing credentials. Do not commit or include them in archives. Run `native/build.sh`. Use the same signer and package for trial updates. Trial builds are cut locally with the release key and published by hand: this repository has no Actions workflow, so nothing builds or signs it automatically and there is no debug fallback. The package ID `dev.karim.vocaltrial` is distinct, Android API 29+.
 - The APK contains one local page, has `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` only, and uses the WebView HTTPS asset origin with strict origin/resource checks. It grants just audio capture after the Android runtime permission. The chunked Downloads bridge follows skreen's pending-insert, write, commit pattern, with no storage permission. No Wi-Fi, cloud or network calls are needed at runtime.
 
 ## What was verified

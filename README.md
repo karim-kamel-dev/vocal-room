@@ -4,6 +4,8 @@ An offline vocal recorder for Android: record one take, shape it with effects, E
 sound and a master chain, sing over a backing track, and save the result as one WAV. No account, no
 upload, no internet permission.
 
+<img width="390" height="851" alt="Vocal Room on a phone: the recording screen with a backing track loaded and the effects panel open" src="docs/screenshots/01-recording-with-backing.png">
+
 **Status: experimental, incomplete.** This is a trial build of a small recording studio for a phone,
 not a finished app. What works, what does not, and what has not been checked on a real phone yet are
 written below instead of hidden.
@@ -45,6 +47,8 @@ written below instead of hidden.
 ## Save your sound as a preset
 
 Open **Presets** to save the current vocal effects, master controls and backing level under a name. Tap a saved preset to load those settings, or use its rename and delete controls. Presets stay in this installation, separate from recordings and music files, and are cleared if you clear the app's storage or uninstall it.
+
+<img width="520" height="332" alt="The presets sheet: a saved sound named Ghena Hady, with rename and delete buttons and a save button" src="docs/screenshots/02-presets.png">
 
 ## Install the Android trial
 

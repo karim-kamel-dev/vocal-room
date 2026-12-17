@@ -8,6 +8,12 @@ A single offline vocal take (PCM mono mic or local audio import) with a live inp
 2. Connect headphones and tap **Record**. The backing plays from the start while the mic records dry, with no mic monitoring. For the most reliable sync, use wired headphones. Bluetooth devices can introduce latency.
 3. Stop, listen in Original, Effects, or Master, then tap **Save mix**. This writes one stereo WAV in Downloads with the voice and the portion of the backing you recorded over. Vocal effects and vocal mastering leave the backing untreated; there is a limiter on the final mix. The Master tab shows separate voice and mix loudness readings.
 
+## Edit a take
+
+- **Continue** appends to the current take, starting the backing track at the matching time. The three-minute limit covers the entire take, not each recording segment.
+- **Cut a section** previews the selected range before you remove it. If a backing track is loaded, the selected voice goes quiet but the backing and timing stay in place. Without a backing track, the cut closes the gap. **Undo cut** restores the last edit.
+- **Delete take** removes the current vocal only after confirmation. Loaded music and WAV files already saved to Downloads are not deleted.
+
 Arabic and English are bundled; the sample recording is not bundled. Each take is limited to three minutes; the app does not keep recordings across sessions. No instruments or pitch correction. Pitch tracking and static shifting worked in experiments, but the stock pitch-shifting wrapper did not follow the variable automation curve. Don't label it pitch correction until a curve-driven path is tested on vocals and on the phone.
 
 ## Install the Android trial

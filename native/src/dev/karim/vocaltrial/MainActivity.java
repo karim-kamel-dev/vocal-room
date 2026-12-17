@@ -142,6 +142,15 @@ public final class MainActivity extends Activity {
             cb.onReceiveValue(u == null ? null : new Uri[]{u});
         }
     }
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("typeof window.vocalRoomCloseDialog === 'function' && window.vocalRoomCloseDialog()", new ValueCallback<String>() {
+            @Override public void onReceiveValue(String result) {
+                if (!"true".equals(result)) MainActivity.super.onBackPressed();
+            }
+        });
+    }
     @Override protected void onDestroy() {
         if (pendingMic != null) { pendingMic.deny(); pendingMic = null; }
         saver.abort();

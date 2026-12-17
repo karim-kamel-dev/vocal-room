@@ -1,6 +1,6 @@
 {
   "name": "vocal-room-trial",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "build": "node build.mjs",
     "test:browser": "node test/browser.mjs"
@@ -15,5 +15,6 @@
   "devDependencies": {
     "playwright-core": "1.66.0"
   },
-  "private": true
+  "private": true,
+  "type": "module"
 }

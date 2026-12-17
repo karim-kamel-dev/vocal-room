@@ -1,6 +1,12 @@
-# Vocal Room, Android trial 0.1.1
+# Vocal Room, Android trial 0.2.0
 
 A single offline vocal take (PCM mono mic or local audio import) with a live input peak meter and a seekable waveform. Record dry with the mic output muted. When listening to Effects, EQ, compression, room sound and filtered echo controls are applied to the playback graph as you move them. Master is a real rendered preview; its changes are debounced and it takes time to refresh. Dry / Effects / Master are separate listening modes. Save WAV exports the mastered stereo mix (48 kHz signed PCM16) to Android Downloads.
+
+## Sing over a backing track
+
+1. Open **Backing track** and choose a WAV, MP3, or another audio file Android WebView can decode. You can preview it on its own and set the music level.
+2. Connect headphones and tap **Record**. The backing plays from the start while the mic records dry, with no mic monitoring. For the most reliable sync, use wired headphones. Bluetooth devices can introduce latency.
+3. Stop, listen in Original, Effects, or Master, then tap **Save mix**. This writes one stereo WAV in Downloads with the voice and the portion of the backing you recorded over. Vocal effects and vocal mastering leave the backing untreated; there is a limiter on the final mix. The Master tab shows separate voice and mix loudness readings.
 
 Arabic and English are bundled; the sample recording is not bundled. Each take is limited to three minutes; the app does not keep recordings across sessions. No instruments or pitch correction. Pitch tracking and static shifting worked in experiments, but the stock pitch-shifting wrapper did not follow the variable automation curve. Don't label it pitch correction until a curve-driven path is tested on vocals and on the phone.
 
@@ -10,14 +16,14 @@ Arabic and English are bundled; the sample recording is not bundled. Each take i
 2. Open it from Downloads. If Android asks whether the browser or Files app can install from that source, allow it for this install only. Grant Vocal Room access to the microphone when you first tap Record.
 3. For your first test, turn on airplane mode, record 10 seconds, play it back, then save the WAV and open it from Downloads.
 
-This is an unfinished experimental build. Trial 1 did not open the microphone on the first phone tested. Trial 2 changes the Android WebView asset loader and microphone permission handling; recording on that phone still needs retesting. If Record fails, send a screenshot that includes the diagnostic line at the bottom. It installs alongside skreen and updates over the previous Vocal Room trial.
+This is an unfinished experimental build. Trial 1 did not open the microphone on the first phone tested. The dry recording and Downloads save in trial 3 were verified on a real Android phone. This backing-mix trial has been tested in desktop Chromium. Recording and headphone sync with a backing on Android still need a phone check. If Record fails, send a screenshot that includes the diagnostic line at the bottom. It installs alongside skreen and updates over the previous Vocal Room trial.
 
 ## Rebuild
 
 - Run `npm ci`, then `npm run build` to generate `build/index.html` (a self-contained page).
 - Point `ANDROID_BUILD_TOOLS` at Android SDK Build Tools 34 and `ANDROID_JAR` at an Android 34 `android.jar`. Use a JDK or set `ECJ_JAR` to a compatible Eclipse Compiler for Java JAR if only a JRE is installed.
 - Set `KEYSTORE_PATH`, `KEY_ALIAS`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD` from locally held signing credentials. Do not commit or include them in archives. Run `native/build.sh`. Use the same signer and package for trial updates. The release workflow requires an explicitly configured signer and matching public certificate fingerprint. It will not fall back to a debug key. The package ID `dev.karim.vocaltrial` is distinct, Android API 29+.
-- The APK contains one local page, has `RECORD_AUDIO` only, and uses the WebView HTTPS asset origin with strict origin/resource checks. It grants just audio capture after the Android runtime permission. The chunked Downloads bridge follows skreen's pending-insert → write → commit pattern, with no storage permission. No Wi-Fi, cloud or network calls are needed at runtime.
+- The APK contains one local page, has `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` only, and uses the WebView HTTPS asset origin with strict origin/resource checks. It grants just audio capture after the Android runtime permission. The chunked Downloads bridge follows skreen's pending-insert → write → commit pattern, with no storage permission. No Wi-Fi, cloud or network calls are needed at runtime.
 
 ## Verification and limits
 

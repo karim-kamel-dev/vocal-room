@@ -19,6 +19,14 @@
     <div class="scope"><canvas id="wave" aria-hidden="true"></canvas><span id="wave-hint" data-t="empty"></span><input id="seek" type="range" min="0" max="1000" value="0" disabled></div>
     <div class="take-foot"><div class="meter" id="meter" aria-hidden="true"><span>−60</span><span>−30</span><span>−12</span><span>0 dB</span><i></i></div><span id="micflag" class="flag"><b></b><span data-t="mic"></span></span></div>
   </section>
+  <section id="backing-card" class="backing" aria-labelledby="backing-title">
+    <div class="backing-top">
+      <div class="backing-info"><div id="backing-icon" class="backing-mark"></div><div><h2 id="backing-title" data-t="backing"></h2><p id="backing-name" dir="auto"></p></div></div>
+      <div class="backing-actions"><button type="button" id="backing-play" class="icon-button" hidden></button><button type="button" id="backing-choose" class="icon-button"></button><button type="button" id="backing-remove" class="icon-button" hidden></button></div>
+    </div>
+    <input type="file" id="backing-picker" accept="audio/*,.wav,.ogg,.opus,.m4a,.mp3,.webm" hidden>
+    <div class="backing-level" id="backing-level" hidden><label for="backing-volume" data-t="backingLevel"></label><input id="backing-volume" type="range" min="0" max="100" step="1" value="44"><output id="backing-value" for="backing-volume" dir="ltr"></output></div>
+  </section>
   <div class="transport">
     <button type="button" id="record" class="record"><i></i><span data-t="record"></span></button>
     <button type="button" id="play" class="icon-button big" disabled></button>
